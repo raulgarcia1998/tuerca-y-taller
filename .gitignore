@@ -1,0 +1,10 @@
+node_modules
+dist
+.vercel
+*.log
+.DS_Store
+
+# Claves de Supabase y Stripe: nunca se suben
+.env
+.env.*
+!.env.example
