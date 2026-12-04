@@ -1,0 +1,39 @@
+import { Link } from 'react-router-dom'
+import { categories } from '../data/catalog.js'
+import Logo from './Logo.jsx'
+
+export default function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="container site-footer__grid">
+        <div>
+          <Logo />
+          <p className="site-footer__note">
+            Tienda de demostración creada como proyecto de portfolio. Los productos, las marcas y los precios
+            son inventados: no se vende nada ni se cobra dinero real.
+          </p>
+        </div>
+        <nav aria-label="Categorías (pie de página)">
+          <h2 className="site-footer__title">Categorías</h2>
+          <ul>
+            {categories.map((c) => (
+              <li key={c.slug}>
+                <Link to={`/categoria/${c.slug}`}>{c.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <h2 className="site-footer__title">Sobre el proyecto</h2>
+          <ul>
+            <li>
+              <Link to="/#como-probarla">Cómo probar la tienda</Link>
+            </li>
+            {/* TODO: enlaces al portfolio y al repositorio cuando estén publicados */}
+          </ul>
+        </div>
+      </div>
+      <p className="container site-footer__bottom">Diseño y desarrollo: Raúl García Segura · {new Date().getFullYear()}</p>
+    </footer>
+  )
+}
