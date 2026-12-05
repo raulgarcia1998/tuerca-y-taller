@@ -34,7 +34,9 @@ export default function Footer() {
             <li>
               <a href="https://raulgarciasegura.vercel.app">Portfolio de Raúl García</a>
             </li>
-            {/* TODO: enlace al repositorio de GitHub cuando esté creado */}
+            <li>
+              <a href="https://github.com/raulgarcia1998/tuerca-y-taller">Código en GitHub</a>
+            </li>
           </ul>
         </div>
       </div>
