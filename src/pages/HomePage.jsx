@@ -5,6 +5,7 @@ import { usePageTitle } from '../components/PageTitle.jsx'
 import { getCategories, getFeaturedProducts } from '../lib/catalogApi.js'
 import { useAsync } from '../lib/useAsync.js'
 import ErrorMessage from '../components/ErrorMessage.jsx'
+import DemoLoginButton from '../components/DemoLoginButton.jsx'
 
 export default function HomePage() {
   usePageTitle(null)
@@ -90,12 +91,14 @@ export default function HomePage() {
             </li>
             <li>
               <Icon name="gauge" />
-              <h3>
-                Entra al panel de administración <span className="tag">Próximamente</span>
-              </h3>
+              <h3>Entra al panel de administración</h3>
               <p>
-                Con el acceso de demostración podrás editar productos, ver pedidos y comprobar cómo baja el stock.
+                Edita productos, cambia el estado de los pedidos y comprueba cómo baja el stock. Todo vuelve a su
+                estado original cada noche.
               </p>
+              <div className="demo-steps__action">
+                <DemoLoginButton />
+              </div>
             </li>
           </ol>
           <p className="demo-guide__stack">

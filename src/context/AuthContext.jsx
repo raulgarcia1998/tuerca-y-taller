@@ -31,7 +31,7 @@ export function authErrorMessage(error) {
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(undefined)
-  const [profile, setProfile] = useState(null)
+  const [loadedProfile, setProfile] = useState(null)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -51,7 +51,7 @@ export function AuthProvider({ children }) {
     let active = true
     supabase
       .from('profiles')
-      .select('full_name, role')
+      .select('id, full_name, role')
       .eq('id', userId)
       .single()
       .then(({ data }) => active && setProfile(data ?? null))
@@ -76,6 +76,20 @@ export function AuthProvider({ children }) {
     return { needsConfirmation: !data.session }
   }, [])
 
+  /** Entra en la cuenta de administrador de demostración (sin contraseña: ver api/demo-login.js). */
+  const signInAsDemo = useCallback(async () => {
+    let body = {}
+    try {
+      const response = await fetch('/api/demo-login', { method: 'POST' })
+      body = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(body.error)
+    } catch (err) {
+      throw new Error(err.message || 'No se ha podido entrar en la demo. Inténtalo de nuevo.')
+    }
+    const { error } = await supabase.auth.verifyOtp({ token_hash: body.tokenHash, type: 'magiclink' })
+    if (error) throw new Error('No se ha podido entrar en la demo. Inténtalo de nuevo.')
+  }, [])
+
   const signOut = useCallback(async () => {
     await supabase.auth.signOut()
   }, [])
@@ -89,18 +103,25 @@ export function AuthProvider({ children }) {
     [userId],
   )
 
+  // Solo vale el perfil del usuario actual: al cambiar de cuenta, mientras llega
+  // el nuevo, no se usa el del anterior (evita ver un instante permisos ajenos).
+  const profile = loadedProfile?.id === userId ? loadedProfile : null
+
   const value = useMemo(
     () => ({
       loading: session === undefined,
       user: session?.user ?? null,
       profile,
-      isAdmin: profile?.role === 'admin',
+      // isAdmin: puede usar el panel (admin real o cuenta demo).
+      isAdmin: profile?.role === 'admin' || profile?.role === 'demo',
+      isDemo: profile?.role === 'demo',
       signIn,
+      signInAsDemo,
       signUp,
       signOut,
       updateName,
     }),
-    [session, profile, signIn, signUp, signOut, updateName],
+    [session, profile, signIn, signInAsDemo, signUp, signOut, updateName],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

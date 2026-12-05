@@ -84,6 +84,43 @@ r = await as('authenticated', admin, `select count(*)::int n from public.product
 r = await as('authenticated', cliente, `insert into storage.objects (bucket_id, name) values ('productos', 'x.webp')`); check('Cliente no sube fotos', !r.ok, r)
 r = await as('authenticated', admin, `insert into storage.objects (bucket_id, name) values ('productos', 'x.webp')`); check('Admin sube fotos', r.ok, r)
 
+// ---------- Cuenta demo (pública) y restauración nocturna ----------
+const [{ id: demo }] = (await db.query(`insert into auth.users (email) values ('demo@x.es') returning id`)).rows
+await db.query(`update public.profiles set role = 'demo' where id = $1`, [demo])
+const [{ id: pedidoInvitado }] = (await db.query(`insert into public.orders (user_id, email, status, subtotal_cents, shipping_cents, total_cents, paid_at) values (null, 'invitado@correo.es', 'pagado', 500, 0, 500, now()) returning id`)).rows
+
+r = await as('authenticated', demo, `select email from public.admin_orders() where id = '${pedidoInvitado}'`); check('Demo ve los correos ocultos', r.rows?.[0]?.email === 'i•••@correo.es', r)
+r = await as('authenticated', admin, `select email from public.admin_orders() where id = '${pedidoInvitado}'`); check('Admin real ve el correo completo', r.rows?.[0]?.email === 'invitado@correo.es', r)
+r = await as('authenticated', demo, `select count(*)::int n from public.orders`); check('Demo no lee la tabla de pedidos directamente', r.rows?.[0].n === 0, r)
+r = await as('authenticated', demo, `select count(*)::int n from public.profiles`); check('Demo no ve perfiles ajenos', r.rows?.[0].n === 1, r)
+r = await as('authenticated', cliente, `select * from public.admin_orders()`); check('Cliente no puede usar admin_orders', !r.ok, r)
+r = await as('authenticated', demo, `select public.admin_set_order_status('${pedidoInvitado}', 'enviado')`); check('Demo cambia el estado de un pedido', r.ok, r)
+r = await as('authenticated', demo, `select public.admin_set_order_status('${pedidoInvitado}', 'pendiente')`); check('Nadie puede devolver un pedido a «pendiente»', !r.ok, r)
+r = await as('authenticated', cliente, `select public.admin_set_order_status('${pedidoA}', 'entregado')`); check('Cliente no cambia estados con la función', !r.ok, r)
+r = await as('authenticated', demo, `insert into storage.objects (bucket_id, name) values ('productos', 'demo.webp')`); check('Demo no sube fotos', !r.ok, r)
+r = await as('authenticated', demo, `update public.categories set name = 'X' returning id`); check('Demo no cambia categorías', !r.ok || r.rows.length === 0, r)
+r = await as('authenticated', demo, `select public.save_demo_baseline()`); check('Demo no puede guardar el punto de restauración', !r.ok, r)
+r = await as('authenticated', admin, `select public.save_demo_baseline() as n`); check('Admin guarda el punto de restauración', r.rows?.[0]?.n === 30, r)
+
+// La demo hace destrozos…
+const precioMartillo = (await db.query(`select price_cents from public.products where slug = 'martillo-carpintero-500g'`)).rows[0].price_cents
+r = await as('authenticated', demo, `update public.products set price_cents = 1, name = 'Hackeado' where slug = 'martillo-carpintero-500g' returning id`); check('Demo edita productos', r.ok && r.rows.length === 1, r)
+r = await as('authenticated', demo, `delete from public.products where slug = 'regleta-5-enchufes' returning id`); check('Demo borra productos', r.ok && r.rows.length === 1, r)
+r = await as('authenticated', demo, `insert into public.products (slug, name, brand, category_id, price_cents) values ('producto-demo', 'Producto demo', 'X', 1, 100) returning id`); check('Demo crea productos', r.ok && r.rows.length === 1, r)
+r = await as('authenticated', demo, `update public.products set slug = 'cambiado' where slug = 'nivel-aluminio-60cm' returning id`)
+await db.query(`insert into public.orders (user_id, email, subtotal_cents, shipping_cents, total_cents) values ($1, 'demo@x.es', 1, 0, 1)`, [demo])
+r = await as('authenticated', demo, `select public.reset_demo()`); check('Demo no puede lanzar la restauración', !r.ok, r)
+r = await as('authenticated', cliente, `select public.reset_demo()`); check('Cliente no puede lanzar la restauración', !r.ok, r)
+
+// …y la restauración nocturna (pg_cron, sin usuario) lo deja todo como estaba.
+r = await as('postgres', null, `select public.reset_demo()`); check('La restauración se ejecuta', r.ok, r)
+r = await db.query(`select name, price_cents from public.products where slug = 'martillo-carpintero-500g'`); check('Restaura nombre y precio', r.rows[0]?.name === 'Martillo de carpintero 500 g' && r.rows[0]?.price_cents === precioMartillo, r.rows)
+r = await db.query(`select count(*)::int n from public.products where slug = 'regleta-5-enchufes'`); check('Restaura los productos borrados', r.rows[0].n === 1)
+r = await db.query(`select count(*)::int n from public.products where slug in ('producto-demo', 'cambiado')`); check('Quita los productos creados y los slugs cambiados', r.rows[0].n === 0)
+r = await db.query(`select count(*)::int n from public.products`); check('El catálogo vuelve a 30 productos', r.rows[0].n === 30, r.rows)
+r = await db.query(`select count(*)::int n from public.orders where user_id is null or user_id = $1`, [demo]); check('Borra pedidos de invitados y de la demo', r.rows[0].n === 0, r.rows)
+r = await db.query(`select count(*)::int n from public.orders where id = $1`, [pedidoA]); check('Conserva los pedidos de clientes registrados', r.rows[0].n === 1)
+
 r = await db.query(`select count(*)::int n from pg_tables where schemaname = 'public' and not rowsecurity`); check('RLS activado en todas las tablas', r.rows[0].n === 0, r.rows)
 
 console.log(results.join('\n'))

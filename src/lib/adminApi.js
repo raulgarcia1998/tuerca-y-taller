@@ -37,10 +37,11 @@ export const centsToInput = (cents) => (cents / 100).toFixed(2).replace('.', ','
 // ---------- Resumen ----------
 
 export async function getDashboard() {
-  const [orders, products] = await Promise.all([
-    supabase.from('orders').select('status, total_cents, paid_at').not('paid_at', 'is', null).then(unwrap),
+  const [allOrders, products] = await Promise.all([
+    supabase.rpc('admin_orders').then(unwrap),
     supabase.from('products').select('id, slug, name, stock, active').order('stock').then(unwrap),
   ])
+  const orders = allOrders.filter((o) => o.paid_at)
   const valid = orders.filter((o) => o.status !== 'cancelado')
   return {
     salesCents: valid.reduce((sum, o) => sum + o.total_cents, 0),
@@ -52,18 +53,25 @@ export async function getDashboard() {
 
 // ---------- Pedidos ----------
 
+// Los pedidos se leen con una función de la base de datos (admin_orders) y no
+// con la tabla: así la cuenta demo recibe los correos de clientes ocultos.
 export async function listOrders(status) {
-  let query = supabase
-    .from('orders')
-    .select('id, status, email, total_cents, created_at, paid_at, items:order_items(id, product_name, quantity, unit_price_cents)')
-    .order('created_at', { ascending: false })
-    .limit(200)
-  if (status) query = query.eq('status', status)
-  return unwrap(await query)
+  return unwrap(await supabase.rpc('admin_orders', status ? { p_status: status } : {}))
 }
 
 export async function updateOrderStatus(id, status) {
-  unwrap(await supabase.from('orders').update({ status }).eq('id', id))
+  unwrap(await supabase.rpc('admin_set_order_status', { p_order_id: id, p_status: status }))
+}
+
+// ---------- Demo ----------
+
+/** Guarda el catálogo actual como el estado al que vuelve la demo cada noche. Devuelve cuántos productos. */
+export async function saveDemoBaseline() {
+  return unwrap(await supabase.rpc('save_demo_baseline'))
+}
+
+export async function resetDemo() {
+  unwrap(await supabase.rpc('reset_demo'))
 }
 
 // ---------- Productos ----------
@@ -101,10 +109,14 @@ export async function saveProduct(id, fields) {
   return unwrap(await query.select('id, slug').single())
 }
 
-export async function deleteProduct(product) {
+/**
+ * keepFiles: la cuenta demo no borra archivos de Storage (la restauración
+ * nocturna vuelve a enlazar las fotos), solo las filas de la base de datos.
+ */
+export async function deleteProduct(product, { keepFiles = false } = {}) {
   // Primero las fotos de Storage (las filas de product_images se borran solas en cascada).
   const paths = product.images.flatMap((img) => [img.path, smallPath(img.path)])
-  if (paths.length) await removeFiles(paths)
+  if (paths.length && !keepFiles) await removeFiles(paths)
   unwrap(await supabase.from('products').delete().eq('id', product.id))
 }
 
@@ -141,7 +153,7 @@ async function removeFiles(paths) {
   }
 }
 
-export async function deleteImage(image) {
-  await removeFiles([image.path, smallPath(image.path)])
+export async function deleteImage(image, { keepFiles = false } = {}) {
+  if (!keepFiles) await removeFiles([image.path, smallPath(image.path)])
   unwrap(await supabase.from('product_images').delete().eq('id', image.id))
 }

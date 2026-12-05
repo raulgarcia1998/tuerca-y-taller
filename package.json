@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "seed": "node scripts/generate-seed.mjs",
-    "test:db": "node scripts/test-rls.mjs"
+    "test:db": "node scripts/test-rls.mjs",
+    "demo:create": "node scripts/create-demo-admin.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",

@@ -2444,3 +2444,46 @@ img.product-image {
   max-width: 100%;
   padding: 0.5rem 0;
 }
+
+/* ---------- Cuenta demo ---------- */
+
+.demo-notice {
+  display: flex;
+  gap: 0.625rem;
+  margin: 1.25rem 0 0;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-small);
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.demo-notice svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.auth__demo {
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.auth__demo p {
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.demo-steps li {
+  display: flex;
+  flex-direction: column;
+}
+
+.demo-steps__action {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.restock .stock {
+  flex: none;
+  white-space: nowrap;
+}

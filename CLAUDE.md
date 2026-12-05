@@ -17,7 +17,8 @@ Si el brief está sin rellenar, ayuda a Raúl a completarlo antes de escribir c�
 - `npm run dev`: servidor de desarrollo · `npm run build`: versión de producción
 - `npm run seed`: regenera `supabase/seed.sql` desde `src/data/catalog.js` (el catálogo se edita solo ahí)
 - `npm run test:db`: prueba el esquema, los permisos y las reglas RLS en PGlite (sin Supabase)
-- Base de datos nueva: ejecutar en el SQL Editor `schema.sql` → `permisos.sql` → `seed.sql`. Los proyectos nuevos de Supabase no dan permisos por defecto: todo GRANT va en `permisos.sql`
+- Base de datos nueva: ejecutar en el SQL Editor `schema.sql` → `permisos.sql` → `seed.sql` → (guardar punto de restauración en el panel) → `cron.sql`. Los proyectos nuevos de Supabase no dan permisos por defecto: todo GRANT va en `permisos.sql`. Los cambios a una BD ya existente van en `supabase/cambios/`
+- `npm run demo:create`: crea la cuenta de administrador demo (`DEMO_ADMIN_EMAIL`)
 
 ## Contenido
 - Todo en español, tono profesional y directo
@@ -45,6 +46,6 @@ Si el brief está sin rellenar, ayuda a Raúl a completarlo antes de escribir c�
 ## Estado actual
 _Última actualización: 04-12-2026_
 
-**Hecho:** pasos 1–9. Tienda en Supabase, cuentas, pago de prueba con Stripe (`api/` + `server/`), «Mis pedidos» y panel `/admin` (resumen, pedidos, productos con fotos WebP en Storage; se carga aparte con `lazy`). Lighthouse móvil 100.
-**Siguiente paso:** paso 10, acceso demo para reclutadores («Entrar como administrador (demo)») y restauración nocturna de los datos.
-**Pendiente:** webhook de Stripe y `STRIPE_WEBHOOK_SECRET` al publicar (paso 11); fotos reales (Raúl guarda originales en `fotos/`, fuera de git; falta confirmar su licencia); cancelar un pedido no repone stock; enlaces al portfolio y al repo en el pie.
+**Hecho:** pasos 1–10. Tienda completa en local contra Supabase y Stripe reales: catálogo, cuentas, pago de prueba, «Mis pedidos», panel `/admin` y cuenta demo pública (botón sin contraseña vía `api/demo-login`; rol `demo`: correos ocultos con `admin_orders()`, sin subir fotos). Restauración nocturna con pg_cron al punto guardado (30 productos, 1 foto). 52 pruebas de BD. Lighthouse móvil 100.
+**Siguiente paso:** paso 11, publicar: repo en GitHub, README, Vercel (variables de entorno, webhook de Stripe) y «Proyecto 02» en el portfolio.
+**Pendiente:** fotos reales (originales en `fotos/`, fuera de git; confirmar licencia y créditos); cancelar un pedido no repone stock; enlaces al portfolio y al repo en el pie.

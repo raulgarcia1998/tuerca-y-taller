@@ -19,6 +19,12 @@ revoke execute on all functions in schema public from public, anon, authenticate
 grant execute on function public.is_admin() to anon, authenticated;
 -- mark_order_paid() solo el servidor.
 grant execute on function public.mark_order_paid(uuid, text) to service_role;
+grant execute on function public.is_real_admin() to anon, authenticated;
+-- Panel: cada función comprueba dentro quién la llama (admin, demo o nadie).
+grant execute on function public.admin_orders(public.order_status) to authenticated;
+grant execute on function public.admin_set_order_status(uuid, public.order_status) to authenticated;
+grant execute on function public.save_demo_baseline() to authenticated;
+grant execute on function public.reset_demo() to authenticated;
 
 -- Catálogo: lectura para todos. Escritura para usuarios con sesión, pero RLS
 -- solo la deja pasar si además son administradores.

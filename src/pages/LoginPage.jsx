@@ -1,19 +1,23 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import DemoLoginButton from '../components/DemoLoginButton.jsx'
 import Field from '../components/Field.jsx'
 import { usePageTitle } from '../components/PageTitle.jsx'
 import { authErrorMessage, useAuth } from '../context/AuthContext.jsx'
 
 export default function LoginPage() {
   usePageTitle('Iniciar sesión')
-  const { user, signIn } = useAuth()
+  const { user, profile, isDemo, signIn } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const from = location.state?.from ?? '/cuenta'
 
-  if (user) return <Navigate to={from} replace />
+  // Con sesión ya iniciada, fuera de aquí. Esperamos al perfil para saber el rol:
+  // la cuenta demo va directa al panel.
+  if (user && !profile) return <div className="container section" aria-busy="true" />
+  if (user) return <Navigate to={isDemo ? '/admin' : from} replace />
 
   async function onSubmit(e) {
     e.preventDefault()
@@ -48,6 +52,11 @@ export default function LoginPage() {
             {sending ? 'Entrando…' : 'Entrar'}
           </button>
         </form>
+
+        <div className="auth__demo">
+          <p>¿Vienes a revisar el proyecto? Entra al panel sin registrarte:</p>
+          <DemoLoginButton className="button button--secondary button--block" />
+        </div>
 
         <p className="auth__switch">
           ¿No tienes cuenta?{' '}

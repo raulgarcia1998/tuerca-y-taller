@@ -10,6 +10,7 @@ import Field from '../../components/Field.jsx'
 import Icon from '../../components/Icon.jsx'
 import { usePageTitle } from '../../components/PageTitle.jsx'
 import { useAnnounce } from '../../context/AnnouncerContext.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
 import {
   centsToInput,
   deleteImage,
@@ -64,6 +65,7 @@ function ProductForm({ isNew, initial, categories }) {
   usePageTitle(isNew ? 'Panel · Nuevo producto' : `Panel · ${initial.name}`)
   const navigate = useNavigate()
   const announce = useAnnounce()
+  const { isDemo } = useAuth()
 
   const [form, setForm] = useState({
     ...initial,
@@ -129,7 +131,7 @@ function ProductForm({ isNew, initial, categories }) {
   async function onDelete() {
     if (!window.confirm(`¿Borrar «${initial.name}»? No se puede deshacer. Si solo quieres quitarlo de la tienda, desmarca «Visible».`)) return
     try {
-      await deleteProduct({ ...initial, images })
+      await deleteProduct({ ...initial, images }, { keepFiles: isDemo })
       announce('Producto borrado')
       navigate('/admin/productos', { replace: true })
     } catch (err) {
@@ -272,6 +274,7 @@ function ProductForm({ isNew, initial, categories }) {
 
 function ImagesEditor({ productId, productName, images, setImages }) {
   const announce = useAnnounce()
+  const { isDemo } = useAuth()
   const [file, setFile] = useState(null)
   const [alt, setAlt] = useState('')
   const [busy, setBusy] = useState(false)
@@ -304,7 +307,7 @@ function ImagesEditor({ productId, productName, images, setImages }) {
   async function onDelete(image) {
     if (!window.confirm('¿Borrar esta foto?')) return
     try {
-      await deleteImage(image)
+      await deleteImage(image, { keepFiles: isDemo })
       setImages((list) => list.filter((i) => i.id !== image.id))
       announce('Foto borrada')
     } catch (err) {
@@ -353,6 +356,9 @@ function ImagesEditor({ productId, productName, images, setImages }) {
           ))}
         </ul>
       )}
+      {isDemo ? (
+        <p className="upload account__muted">En la cuenta de demostración no se pueden subir fotos nuevas.</p>
+      ) : (
       <form className="upload" onSubmit={onUpload}>
         <div className="field">
           <label htmlFor="photo">Nueva foto (JPG, PNG o WebP)</label>
@@ -369,6 +375,7 @@ function ImagesEditor({ productId, productName, images, setImages }) {
           {busy ? 'Subiendo…' : 'Subir foto'}
         </button>
       </form>
+      )}
     </section>
   )
 }
