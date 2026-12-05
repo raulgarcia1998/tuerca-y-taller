@@ -19,14 +19,24 @@ export default function Layout() {
     if (!hash) main.current?.focus({ preventScroll: true })
   }, [pathname, hash])
 
-  // Enlaces a una sección (/#como-probarla).
+  // Enlaces a una sección (/#como-probarla, /cuenta#pedidos). Si la sección aún no
+  // existe (la página está cargando datos), se reintenta durante unos 2 segundos.
   useEffect(() => {
     if (!hash) return
-    const target = document.getElementById(decodeURIComponent(hash.slice(1)))
-    if (target) {
-      target.scrollIntoView()
-      target.focus({ preventScroll: true })
+    const id = decodeURIComponent(hash.slice(1))
+    let tries = 0
+    let frame
+    const go = () => {
+      const target = document.getElementById(id)
+      if (target) {
+        target.scrollIntoView()
+        target.focus({ preventScroll: true })
+      } else if (tries++ < 120) {
+        frame = requestAnimationFrame(go)
+      }
     }
+    go()
+    return () => cancelAnimationFrame(frame)
   }, [pathname, hash])
 
   return (

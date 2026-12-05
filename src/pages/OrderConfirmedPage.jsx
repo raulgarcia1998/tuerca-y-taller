@@ -7,9 +7,8 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { confirmOrder } from '../lib/checkoutApi.js'
 import { formatPrice } from '../lib/format.js'
+import { orderNumber } from '../lib/ordersApi.js'
 
-/** Número de pedido corto y legible a partir del id (uuid). */
-export const orderNumber = (id) => id.slice(0, 8).toUpperCase()
 
 export default function OrderConfirmedPage() {
   const [params] = useSearchParams()
@@ -129,7 +128,7 @@ export default function OrderConfirmedPage() {
 
       <div className="confirmed__actions">
         {user ? (
-          <Link to="/cuenta" className="button button--primary">
+          <Link to="/cuenta#pedidos" className="button button--primary">
             Ver mis pedidos
           </Link>
         ) : (

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Breadcrumbs from '../components/Breadcrumbs.jsx'
 import Field from '../components/Field.jsx'
+import OrderList from '../components/OrderList.jsx'
 import { usePageTitle } from '../components/PageTitle.jsx'
 import { useAnnounce } from '../context/AnnouncerContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -43,10 +44,9 @@ export default function AccountPage() {
       {isAdmin && <p className="tag">Administrador</p>}
 
       <div className="account__grid">
-        <section className="account__card" aria-labelledby="pedidos-title">
+        <section className="account__card" id="pedidos" aria-labelledby="pedidos-title" tabIndex={-1}>
           <h2 id="pedidos-title">Mis pedidos</h2>
-          {/* TODO (paso 8): historial de pedidos. */}
-          <p className="account__muted">Aquí aparecerán tus pedidos cuando el pago de prueba esté activo.</p>
+          <OrderList />
         </section>
 
         <section className="account__card" aria-labelledby="datos-title">
