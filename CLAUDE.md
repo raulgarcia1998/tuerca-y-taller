@@ -45,6 +45,6 @@ Si el brief está sin rellenar, ayuda a Raúl a completarlo antes de escribir c�
 ## Estado actual
 _Última actualización: 04-12-2026_
 
-**Hecho:** brief cerrado. En la rama `avance-sin-supervision` (sin fusionar): tienda (catálogo, filtros, buscador, ficha, carrito persistente) leyendo de Supabase real; esquema, permisos y RLS cargados y probados contra el proyecto real con la clave pública. Lighthouse móvil 100.
-**Siguiente paso:** Raúl revisa la rama y la fusiona a `main`. Después, paso 6: cuentas (registro, inicio de sesión, roles).
+**Hecho:** pasos 1–6. Tienda leyendo de Supabase (catálogo, filtros, buscador, ficha, carrito) y cuentas (registro, entrar, salir, «Mi cuenta», rol admin solo desde SQL). Confirmación de correo desactivada en Supabase (el correo gratuito no llega a usuarios externos). Raúl ya es admin. Lighthouse móvil 100.
+**Siguiente paso:** paso 7, pago con Stripe en modo de prueba (Checkout + webhook, pedido y stock en el servidor).
 **Pendiente de decidir:** fotos reales de Unsplash/Pexels (ahora son ilustraciones provisionales); enlaces al portfolio y al repo en el pie.

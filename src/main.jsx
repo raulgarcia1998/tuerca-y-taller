@@ -4,13 +4,18 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import '@fontsource-variable/archivo/wght.css'
 import './styles/global.css'
 import { AnnouncerProvider } from './context/AnnouncerContext.jsx'
+import { AuthProvider } from './context/AuthContext.jsx'
 import { CartProvider } from './context/CartContext.jsx'
 import Layout from './components/Layout.jsx'
+import RequireAuth from './components/RequireAuth.jsx'
 import HomePage from './pages/HomePage.jsx'
 import ProductListPage from './pages/ProductListPage.jsx'
 import ProductPage from './pages/ProductPage.jsx'
 import CartPage from './pages/CartPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import RegisterPage from './pages/RegisterPage.jsx'
+import AccountPage from './pages/AccountPage.jsx'
 
 const router = createBrowserRouter([
   {
@@ -21,6 +26,16 @@ const router = createBrowserRouter([
       { path: '/buscar', element: <ProductListPage /> },
       { path: '/producto/:slug', element: <ProductPage /> },
       { path: '/carrito', element: <CartPage /> },
+      { path: '/entrar', element: <LoginPage /> },
+      { path: '/registro', element: <RegisterPage /> },
+      {
+        path: '/cuenta',
+        element: (
+          <RequireAuth>
+            <AccountPage />
+          </RequireAuth>
+        ),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
@@ -29,9 +44,11 @@ const router = createBrowserRouter([
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AnnouncerProvider>
-      <CartProvider>
-        <RouterProvider router={router} />
-      </CartProvider>
+      <AuthProvider>
+        <CartProvider>
+          <RouterProvider router={router} />
+        </CartProvider>
+      </AuthProvider>
     </AnnouncerProvider>
   </StrictMode>,
 )

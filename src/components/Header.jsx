@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { getCategories } from '../lib/catalogApi.js'
 import { useAsync } from '../lib/useAsync.js'
@@ -8,6 +9,7 @@ import SearchForm from './SearchForm.jsx'
 
 export default function Header() {
   const { count } = useCart()
+  const { user } = useAuth()
   const { data: categories } = useAsync(getCategories, [])
   const cartLabel = count === 0 ? 'Carrito, vacío' : `Carrito, ${count} ${count === 1 ? 'producto' : 'productos'}`
 
@@ -18,6 +20,10 @@ export default function Header() {
           <Logo />
         </Link>
         <SearchForm />
+        <Link to={user ? '/cuenta' : '/entrar'} className="header-link header-link--account">
+          <Icon name="user" />
+          <span className="header-link__text">{user ? 'Mi cuenta' : 'Entrar'}</span>
+        </Link>
         <Link to="/carrito" className="cart-link" aria-label={cartLabel}>
           <span className="cart-link__icon">
             <Icon name="cart" />

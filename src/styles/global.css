@@ -327,10 +327,10 @@ ol {
 
 .site-header__top {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr auto auto;
   grid-template-areas:
-    'logo cart'
-    'search search';
+    'logo account cart'
+    'search search search';
   align-items: center;
   gap: var(--header-gap);
   padding-block: 0.75rem;
@@ -499,8 +499,8 @@ ol {
 
 @media (min-width: 900px) {
   .site-header__top {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: 'logo search cart';
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'logo search account cart';
     gap: 2rem;
     padding-block: 1rem;
   }
@@ -518,6 +518,7 @@ ol {
   .cart-link__text {
     display: inline;
   }
+
 }
 
 /* ---------- Pie ---------- */
@@ -1601,4 +1602,203 @@ select:hover,
 img.product-image {
   height: auto;
   object-fit: cover;
+}
+
+/* ---------- Enlace a la cuenta (cabecera) ---------- */
+
+.header-link {
+  grid-area: account;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 0.625rem;
+  border-radius: var(--radius-small);
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.header-link:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* En móvil solo se ve el icono; el texto sigue ahí para el lector de pantalla. */
+.header-link__text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  .header-link__text {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+}
+
+/* ---------- Formularios ---------- */
+
+.field {
+  margin-bottom: 1.125rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-weight: 600;
+}
+
+.field__control {
+  display: flex;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+}
+
+.field__control:focus-within {
+  border-color: var(--color-primary);
+  outline: 3px solid var(--color-primary-line);
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0.5rem 0.875rem;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+}
+
+.field input:focus {
+  outline: none;
+}
+
+.field input[aria-invalid='true'] {
+  background: #fdf1ef;
+}
+
+.field__toggle {
+  padding: 0 0.875rem;
+  border: 0;
+  border-left: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.field__toggle:hover {
+  background: var(--color-primary-soft);
+}
+
+.field__hint {
+  margin: 0.375rem 0 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.field__error {
+  margin: 0.375rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-danger);
+}
+
+.form-error {
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #e8c4bf;
+  border-radius: var(--radius-small);
+  background: #fdf1ef;
+  color: var(--color-danger);
+  font-weight: 550;
+}
+
+/* ---------- Entrar / Crear cuenta ---------- */
+
+.auth {
+  display: grid;
+  place-items: start center;
+  padding-block: 2rem;
+}
+
+.auth__card {
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth__intro,
+.auth__note {
+  color: var(--color-muted);
+}
+
+.auth__note {
+  font-size: 0.875rem;
+}
+
+.auth__switch {
+  margin-top: 1.5rem;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+@media (min-width: 640px) {
+  .auth {
+    padding-block: 3.5rem;
+  }
+
+  .auth__card {
+    padding: 2rem 2.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+}
+
+/* ---------- Mi cuenta ---------- */
+
+.account__grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.account__card {
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.account__card h2 {
+  font-size: 1.25rem;
+}
+
+.account__card hr {
+  margin: 1.5rem 0 0.5rem;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.account__muted {
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 900px) {
+  .account__grid {
+    grid-template-columns: 1.5fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
 }
