@@ -44,8 +44,9 @@ Si el brief está sin rellenar, ayuda a Raúl a completarlo antes de escribir c�
 - **Mantener «Estado actual» al día:** al cerrar cada paso (al hacer commit), actualiza la sección de abajo. Cambia lo que ya no sea cierto en vez de añadir líneas, y que quepa en una pantalla
 
 ## Estado actual
-_Última actualización: 04-12-2026_
+_Última actualización: 05-12-2026_
 
-**Hecho:** pasos 1–10. Tienda completa en local contra Supabase y Stripe reales: catálogo, cuentas, pago de prueba, «Mis pedidos», panel `/admin` y cuenta demo pública (botón sin contraseña vía `api/demo-login`; rol `demo`: correos ocultos con `admin_orders()`, sin subir fotos). Restauración nocturna con pg_cron al punto guardado (30 productos, 1 foto). 52 pruebas de BD. Lighthouse móvil 100.
-**Siguiente paso:** paso 11, publicar: repo en GitHub, README, Vercel (variables de entorno, webhook de Stripe) y «Proyecto 02» en el portfolio.
-**Pendiente:** fotos reales (originales en `fotos/`, fuera de git; confirmar licencia y créditos); cancelar un pedido no repone stock; enlaces al portfolio y al repo en el pie.
+**Publicado:** https://tuerca-y-taller.vercel.app · repo público https://github.com/raulgarcia1998/tuerca-y-taller (`main`; `git push` publica en Vercel). Lighthouse móvil 100 en las 4 categorías.
+**Hecho:** pasos 1–11. Catálogo, cuentas, pago de prueba con Stripe (con webhook en producción), «Mis pedidos», panel `/admin`, cuenta demo pública con restauración nocturna (pg_cron, 04:00 UTC). 52 pruebas de BD.
+**Variables en Vercel:** las 5 del `.env` + `STRIPE_WEBHOOK_SECRET` (secreto del destino de Stripe; si se regenera, actualizarlo en Vercel y volver a publicar).
+**Pendiente:** fotos reales (originales en `fotos/`, fuera de git; confirmar licencia y créditos; después «Guardar punto de restauración»); cancelar un pedido no repone stock.
