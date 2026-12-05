@@ -9,7 +9,7 @@ import SearchForm from './SearchForm.jsx'
 
 export default function Header() {
   const { count } = useCart()
-  const { user } = useAuth()
+  const { user, isAdmin } = useAuth()
   const { data: categories } = useAsync(getCategories, [])
   const cartLabel = count === 0 ? 'Carrito, vacío' : `Carrito, ${count} ${count === 1 ? 'producto' : 'productos'}`
 
@@ -20,6 +20,12 @@ export default function Header() {
           <Logo />
         </Link>
         <SearchForm />
+        {isAdmin && (
+          <Link to="/admin" className="header-link header-link--admin">
+            <Icon name="gauge" />
+            <span className="header-link__text">Panel</span>
+          </Link>
+        )}
         <Link to={user ? '/cuenta' : '/entrar'} className="header-link header-link--account">
           <Icon name="user" />
           <span className="header-link__text">{user ? 'Mi cuenta' : 'Entrar'}</span>

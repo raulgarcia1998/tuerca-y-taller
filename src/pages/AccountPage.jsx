@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Breadcrumbs from '../components/Breadcrumbs.jsx'
 import Field from '../components/Field.jsx'
 import OrderList from '../components/OrderList.jsx'
@@ -41,7 +41,12 @@ export default function AccountPage() {
     <div className="container account">
       <Breadcrumbs items={[{ label: 'Mi cuenta' }]} />
       <h1>Hola{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}</h1>
-      {isAdmin && <p className="tag">Administrador</p>}
+      {isAdmin && (
+        <p className="account__admin">
+          <span className="tag">Administrador</span>
+          <Link to="/admin">Ir al panel de administración</Link>
+        </p>
+      )}
 
       <div className="account__grid">
         <section className="account__card" id="pedidos" aria-labelledby="pedidos-title" tabIndex={-1}>

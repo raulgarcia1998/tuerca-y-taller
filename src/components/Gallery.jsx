@@ -7,7 +7,7 @@ export default function Gallery({ product }) {
 
   return (
     <div className="gallery">
-      <ProductImage product={product} index={current} className="gallery__main" />
+      <ProductImage product={product} index={current} className="gallery__main" eager sizes="(min-width: 900px) 50vw, 100vw" />
       {total > 1 && (
         <ul className="gallery__thumbs" aria-label="Imágenes del producto">
           {product.images.map((image, i) => (
@@ -19,7 +19,7 @@ export default function Gallery({ product }) {
                 aria-pressed={i === current}
                 onClick={() => setCurrent(i)}
               >
-                <ProductImage product={product} index={i} />
+                <ProductImage product={product} index={i} sizes="88px" />
               </button>
             </li>
           ))}

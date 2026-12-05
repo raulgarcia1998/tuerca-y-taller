@@ -246,5 +246,10 @@ create policy "Admin cambia fotos" on storage.objects
   for update to authenticated using (bucket_id = 'productos' and public.is_admin());
 create policy "Admin borra fotos" on storage.objects
   for delete to authenticated using (bucket_id = 'productos' and public.is_admin());
+-- Storage exige poder LISTAR un archivo para borrarlo (sin esto, borrar no da
+-- error pero no borra nada). Las fotos ya se ven por su URL pública: esto solo
+-- deja al admin listarlas.
+create policy "Admin lista fotos" on storage.objects
+  for select to authenticated using (bucket_id = 'productos' and public.is_admin());
 
 -- TODO (paso 10): función de restauración nocturna de la demo con pg_cron.

@@ -8,3 +8,6 @@ dist
 .env
 .env.*
 !.env.example
+
+# Originales de las fotos de producto (la web las lee de Supabase Storage)
+fotos/

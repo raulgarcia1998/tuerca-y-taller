@@ -45,6 +45,6 @@ Si el brief está sin rellenar, ayuda a Raúl a completarlo antes de escribir c�
 ## Estado actual
 _Última actualización: 04-12-2026_
 
-**Hecho:** pasos 1–8. Tienda en Supabase, cuentas, y pago de prueba con Stripe Checkout (solo tarjeta): `api/` crea el pedido con precios de la BD y confirma el pago; `mark_order_paid` baja el stock una sola vez. «Mis pedidos» en la cuenta (solo pedidos pagados). En local, `server/vite-api-plugin.js` ejecuta `api/` dentro de Vite. Lighthouse móvil 100.
-**Siguiente paso:** paso 9, panel de administración (productos con fotos, pedidos, stock).
-**Pendiente:** webhook de Stripe y `STRIPE_WEBHOOK_SECRET` al publicar en Vercel (paso 11); limpiar pedidos y stock de prueba (paso 10, restauración nocturna); fotos reales; enlaces al portfolio y al repo en el pie.
+**Hecho:** pasos 1–9. Tienda en Supabase, cuentas, pago de prueba con Stripe (`api/` + `server/`), «Mis pedidos» y panel `/admin` (resumen, pedidos, productos con fotos WebP en Storage; se carga aparte con `lazy`). Lighthouse móvil 100.
+**Siguiente paso:** paso 10, acceso demo para reclutadores («Entrar como administrador (demo)») y restauración nocturna de los datos.
+**Pendiente:** webhook de Stripe y `STRIPE_WEBHOOK_SECRET` al publicar (paso 11); fotos reales (Raúl guarda originales en `fotos/`, fuera de git; falta confirmar su licencia); cancelar un pedido no repone stock; enlaces al portfolio y al repo en el pie.

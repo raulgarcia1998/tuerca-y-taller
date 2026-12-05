@@ -5,16 +5,19 @@
 */
 import Icon from './Icon.jsx'
 import { supabase } from '../lib/supabase.js'
+import { IMAGE_SIZES, smallPath } from '../lib/images.js'
 
-export default function ProductImage({ product, index = 0, className = '', eager = false }) {
+export default function ProductImage({ product, index = 0, className = '', eager = false, sizes = '(min-width: 900px) 25vw, 50vw' }) {
   const image = product.images[index] ?? product.images[0]
 
   if (image.path) {
-    const { data } = supabase.storage.from('productos').getPublicUrl(image.path)
+    const url = (path) => supabase.storage.from('productos').getPublicUrl(path).data.publicUrl
     return (
       <img
         className={`product-image ${className}`}
-        src={data.publicUrl}
+        src={url(smallPath(image.path))}
+        srcSet={`${url(smallPath(image.path))} ${IMAGE_SIZES.small}w, ${url(image.path)} ${IMAGE_SIZES.large}w`}
+        sizes={sizes}
         alt={image.alt}
         width={image.width}
         height={image.height}
