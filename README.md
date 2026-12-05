@@ -4,7 +4,7 @@ Tienda online de ferretería y bricolaje **de demostración**, hecha de cero: ca
 
 No se vende nada ni se cobra dinero real. Los productos, las marcas y los precios son inventados.
 
-**Demo:** TODO: URL de Vercel
+**Demo:** [tuerca-y-taller.vercel.app](https://tuerca-y-taller.vercel.app)
 
 ## Cómo probarla en 2 minutos
 
