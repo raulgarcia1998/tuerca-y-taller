@@ -27,7 +27,7 @@ Si el brief está sin rellenar, ayuda a Raúl a completarlo antes de escribir c�
 
 ## Seguridad (no negociable)
 - Las claves (Supabase, Stripe) van en `.env`, que nunca se sube a git
-- La clave secreta de Stripe y la `service_role` de Supabase nunca en el código del navegador
+- La clave secreta de Stripe y la secreta de Supabase (`sb_secret_`) nunca en el código del navegador: solo en `server/` y `api/`, sin prefijo `VITE_`
 - Supabase con Row Level Security activado en todas las tablas
 
 ## Calidad (no negociable)
@@ -45,6 +45,6 @@ Si el brief está sin rellenar, ayuda a Raúl a completarlo antes de escribir c�
 ## Estado actual
 _Última actualización: 04-12-2026_
 
-**Hecho:** pasos 1–6. Tienda leyendo de Supabase (catálogo, filtros, buscador, ficha, carrito) y cuentas (registro, entrar, salir, «Mi cuenta», rol admin solo desde SQL). Confirmación de correo desactivada en Supabase (el correo gratuito no llega a usuarios externos). Raúl ya es admin. Lighthouse móvil 100.
-**Siguiente paso:** paso 7, pago con Stripe en modo de prueba (Checkout + webhook, pedido y stock en el servidor).
-**Pendiente de decidir:** fotos reales de Unsplash/Pexels (ahora son ilustraciones provisionales); enlaces al portfolio y al repo en el pie.
+**Hecho:** pasos 1–7. Tienda en Supabase, cuentas, y pago de prueba con Stripe Checkout (solo tarjeta): `api/` crea el pedido con precios de la BD y confirma el pago; `mark_order_paid` baja el stock una sola vez. En local, `server/vite-api-plugin.js` ejecuta `api/` dentro de Vite. Lighthouse móvil 100.
+**Siguiente paso:** paso 8, «Mis pedidos» en la cuenta.
+**Pendiente:** webhook de Stripe y `STRIPE_WEBHOOK_SECRET` al publicar en Vercel (paso 11); limpiar pedidos y stock de prueba (paso 10, restauración nocturna); fotos reales; enlaces al portfolio y al repo en el pie.

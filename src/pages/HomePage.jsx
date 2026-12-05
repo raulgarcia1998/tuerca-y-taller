@@ -82,12 +82,10 @@ export default function HomePage() {
             </li>
             <li>
               <Icon name="card" />
-              <h3>
-                Paga con una tarjeta de prueba <span className="tag">Próximamente</span>
-              </h3>
+              <h3>Paga con una tarjeta de prueba</h3>
               <p>
-                El pago usa Stripe en modo de prueba: con la tarjeta <code>4242 4242 4242 4242</code> no se cobra
-                nada.
+                El pago usa Stripe en modo de prueba: con la tarjeta <code>4242 4242 4242 4242</code>, cualquier fecha
+                futura y cualquier CVC, no se cobra nada.
               </p>
             </li>
             <li>

@@ -16,6 +16,7 @@ import NotFoundPage from './pages/NotFoundPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import AccountPage from './pages/AccountPage.jsx'
+import OrderConfirmedPage from './pages/OrderConfirmedPage.jsx'
 
 const router = createBrowserRouter([
   {
@@ -28,6 +29,7 @@ const router = createBrowserRouter([
       { path: '/carrito', element: <CartPage /> },
       { path: '/entrar', element: <LoginPage /> },
       { path: '/registro', element: <RegisterPage /> },
+      { path: '/pedido/confirmado', element: <OrderConfirmedPage /> },
       {
         path: '/cuenta',
         element: (

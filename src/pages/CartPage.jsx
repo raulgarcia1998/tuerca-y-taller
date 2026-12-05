@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Breadcrumbs from '../components/Breadcrumbs.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
@@ -6,8 +7,10 @@ import ProductImage from '../components/ProductImage.jsx'
 import QuantityInput from '../components/QuantityInput.jsx'
 import { usePageTitle } from '../components/PageTitle.jsx'
 import { useAnnounce } from '../context/AnnouncerContext.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { getProductsBySlugs } from '../lib/catalogApi.js'
+import { startCheckout } from '../lib/checkoutApi.js'
 import { formatPrice } from '../lib/format.js'
 import { FREE_SHIPPING_FROM_CENTS, shippingFor } from '../lib/pricing.js'
 import { useAsync } from '../lib/useAsync.js'
@@ -16,6 +19,9 @@ export default function CartPage() {
   usePageTitle('Carrito')
   const { lines, setQuantity, remove } = useCart()
   const announce = useAnnounce()
+  const { user } = useAuth()
+  const [paying, setPaying] = useState(false)
+  const [payError, setPayError] = useState('')
   const slugs = lines.map((l) => l.slug)
   const { data: products, error } = useAsync(() => getProductsBySlugs(slugs), [slugs.join(',')])
 
@@ -50,6 +56,20 @@ export default function CartPage() {
   const subtotal = items.reduce((sum, i) => sum + i.product.priceCents * i.quantity, 0)
   const shipping = shippingFor(subtotal)
   const missingForFree = FREE_SHIPPING_FROM_CENTS - subtotal
+
+  const blocked = items.some((i) => i.product.stock === 0)
+
+  async function onPay() {
+    setPaying(true)
+    setPayError('')
+    try {
+      const { url } = await startCheckout(items)
+      window.location.assign(url) // a la página de pago de Stripe
+    } catch (err) {
+      setPayError(err.message)
+      setPaying(false)
+    }
+  }
 
   function onRemove(product) {
     remove(product.slug)
@@ -118,14 +138,35 @@ export default function CartPage() {
           {missingForFree > 0 && subtotal > 0 && (
             <p className="summary__hint">Añade {formatPrice(missingForFree)} más y el envío es gratis.</p>
           )}
-          {/* TODO (paso 7): conectar con Stripe Checkout en modo de prueba. */}
-          <button type="button" className="button button--primary button--block" disabled aria-describedby="pago-nota">
-            Ir al pago
+          {payError && (
+            <p className="form-error" role="alert">
+              {payError}
+            </p>
+          )}
+          <button
+            type="button"
+            className="button button--primary button--block"
+            onClick={onPay}
+            disabled={paying || blocked}
+            aria-describedby="pago-nota"
+          >
+            {paying ? 'Abriendo el pago…' : 'Ir al pago'}
           </button>
-          <p id="pago-nota" className="summary__note">
-            <Icon name="info" size={18} />
-            El pago de prueba con Stripe aún no está activo en esta versión.
-          </p>
+          <div id="pago-nota" className="summary__note">
+            <Icon name="card" size={18} />
+            <p>
+              Pago de prueba con Stripe: usa la tarjeta <code>4242 4242 4242 4242</code>, cualquier fecha futura y
+              cualquier CVC. No se cobra nada.
+            </p>
+          </div>
+          {!user && (
+            <p className="summary__note summary__note--plain">
+              <span>
+                Puedes pagar sin cuenta. <Link to="/entrar" state={{ from: '/carrito' }}>Inicia sesión</Link> si quieres
+                verlo después en «Mis pedidos».
+              </span>
+            </p>
+          )}
         </aside>
       </div>
     </div>
