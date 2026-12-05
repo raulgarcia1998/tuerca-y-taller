@@ -31,7 +31,10 @@ export default function Footer() {
             <li>
               <Link to="/#como-probarla">Cómo probar la tienda</Link>
             </li>
-            {/* TODO: enlaces al portfolio y al repositorio cuando estén publicados */}
+            <li>
+              <a href="https://raulgarciasegura.vercel.app">Portfolio de Raúl García</a>
+            </li>
+            {/* TODO: enlace al repositorio de GitHub cuando esté creado */}
           </ul>
         </div>
       </div>
