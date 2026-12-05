@@ -1,12 +1,14 @@
 import { Link, NavLink } from 'react-router-dom'
-import { categories } from '../data/catalog.js'
 import { useCart } from '../context/CartContext.jsx'
+import { getCategories } from '../lib/catalogApi.js'
+import { useAsync } from '../lib/useAsync.js'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
 import SearchForm from './SearchForm.jsx'
 
 export default function Header() {
   const { count } = useCart()
+  const { data: categories } = useAsync(getCategories, [])
   const cartLabel = count === 0 ? 'Carrito, vacío' : `Carrito, ${count} ${count === 1 ? 'producto' : 'productos'}`
 
   return (
@@ -32,7 +34,7 @@ export default function Header() {
       </div>
       <nav className="category-nav" aria-label="Categorías">
         <ul className="container category-nav__list">
-          {categories.map((c) => (
+          {categories?.map((c) => (
             <li key={c.slug}>
               <NavLink to={`/categoria/${c.slug}`}>{c.name}</NavLink>
             </li>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import AddToCartButton from '../components/AddToCartButton.jsx'
 import Breadcrumbs from '../components/Breadcrumbs.jsx'
+import ErrorMessage from '../components/ErrorMessage.jsx'
 import Gallery from '../components/Gallery.jsx'
 import ProductGrid from '../components/ProductGrid.jsx'
 import QuantityInput from '../components/QuantityInput.jsx'
@@ -16,7 +17,7 @@ import NotFoundPage from './NotFoundPage.jsx'
 
 export default function ProductPage() {
   const { slug } = useParams()
-  const { data, loading } = useAsync(async () => {
+  const { data, loading, error } = useAsync(async () => {
     const product = await getProduct(slug)
     if (!product) return null
     const [category, related] = await Promise.all([getCategory(product.category), getRelatedProducts(product)])
@@ -26,6 +27,13 @@ export default function ProductPage() {
   usePageTitle(data?.product.name)
 
   if (loading && !data) return <div className="container section" aria-busy="true" />
+  if (error) {
+    return (
+      <div className="container section">
+        <ErrorMessage text="No se ha podido cargar el producto. Comprueba tu conexión e inténtalo de nuevo." />
+      </div>
+    )
+  }
   if (!data) {
     return <NotFoundPage title="Producto no encontrado" text="Puede que ya no esté en el catálogo. Prueba con el buscador." />
   }

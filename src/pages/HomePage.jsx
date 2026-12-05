@@ -3,15 +3,13 @@ import Icon from '../components/Icon.jsx'
 import ProductGrid from '../components/ProductGrid.jsx'
 import { usePageTitle } from '../components/PageTitle.jsx'
 import { getCategories, getFeaturedProducts } from '../lib/catalogApi.js'
-import { products } from '../data/catalog.js'
 import { useAsync } from '../lib/useAsync.js'
-
-const countIn = (slug) => products.filter((p) => p.category === slug).length
+import ErrorMessage from '../components/ErrorMessage.jsx'
 
 export default function HomePage() {
   usePageTitle(null)
-  const { data: categories } = useAsync(getCategories, [])
-  const { data: featured } = useAsync(getFeaturedProducts, [])
+  const { data: categories, error: categoriesError } = useAsync(getCategories, [])
+  const { data: featured, error: featuredError } = useAsync(getFeaturedProducts, [])
 
   return (
     <>
@@ -46,6 +44,7 @@ export default function HomePage() {
         <h2 id="categorias-title" className="section__title">
           Categorías
         </h2>
+        {categoriesError && <ErrorMessage />}
         <ul className="category-grid">
           {categories?.map((c) => (
             <li key={c.slug}>
@@ -54,7 +53,7 @@ export default function HomePage() {
                   <Icon name={c.icon} size={28} />
                 </span>
                 <span className="category-tile__name">{c.name}</span>
-                <span className="category-tile__count">{countIn(c.slug)} productos</span>
+                <span className="category-tile__count">{c.productCount} productos</span>
               </Link>
             </li>
           ))}
@@ -65,6 +64,7 @@ export default function HomePage() {
         <h2 id="destacados-title" className="section__title">
           Destacados
         </h2>
+        {featuredError && !categoriesError && <ErrorMessage />}
         {featured && <ProductGrid products={featured} />}
       </section>
 

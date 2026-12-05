@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import Breadcrumbs from '../components/Breadcrumbs.jsx'
+import ErrorMessage from '../components/ErrorMessage.jsx'
 import Icon from '../components/Icon.jsx'
 import ProductImage from '../components/ProductImage.jsx'
 import QuantityInput from '../components/QuantityInput.jsx'
@@ -16,7 +17,7 @@ export default function CartPage() {
   const { lines, setQuantity, remove } = useCart()
   const announce = useAnnounce()
   const slugs = lines.map((l) => l.slug)
-  const { data: products } = useAsync(() => getProductsBySlugs(slugs), [slugs.join(',')])
+  const { data: products, error } = useAsync(() => getProductsBySlugs(slugs), [slugs.join(',')])
 
   if (lines.length === 0) {
     return (
@@ -30,6 +31,14 @@ export default function CartPage() {
     )
   }
 
+  if (error) {
+    return (
+      <div className="container section">
+        <h1>Carrito</h1>
+        <ErrorMessage text="No se ha podido cargar el carrito. Tus productos siguen guardados: inténtalo de nuevo." />
+      </div>
+    )
+  }
   if (!products) return <div className="container section" aria-busy="true" />
 
   // Unimos cada línea del carrito con su producto. Si un producto ya no existe, se ignora.

@@ -10,7 +10,7 @@ const q = (text) => `'${String(text).replaceAll("'", "''")}'`
 
 const lines = [
   '-- Generado por scripts/generate-seed.mjs a partir de src/data/catalog.js. No editar a mano.',
-  '-- Ejecutar en Supabase (SQL Editor) después de schema.sql.',
+  '-- Ejecutar en Supabase (SQL Editor) después de schema.sql y permisos.sql.',
   '',
   'begin;',
   '',

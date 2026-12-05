@@ -6,6 +6,7 @@
 import { useId, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import Breadcrumbs from '../components/Breadcrumbs.jsx'
+import ErrorMessage from '../components/ErrorMessage.jsx'
 import Icon from '../components/Icon.jsx'
 import ProductGrid from '../components/ProductGrid.jsx'
 import { usePageTitle } from '../components/PageTitle.jsx'
@@ -38,18 +39,18 @@ export default function ProductListPage() {
   }
   const key = params.toString()
 
-  const { data: category, loading: categoryLoading } = useAsync(
+  const { data: category, loading: categoryLoading, error: categoryError } = useAsync(
     () => (slug ? getCategory(slug) : Promise.resolve(null)),
     [slug],
   )
   const { data: categories } = useAsync(getCategories, [])
   const { data: brands } = useAsync(() => getBrands(filters), [slug, q, filters.category])
-  const { data: results, loading } = useAsync(() => getProducts(filters), [slug, key])
+  const { data: results, loading, error } = useAsync(() => getProducts(filters), [slug, key])
 
   const title = isSearch ? (q ? `Resultados para «${q}»` : 'Todos los productos') : category?.name
   usePageTitle(title)
 
-  if (slug && !categoryLoading && !category) {
+  if (slug && !categoryLoading && !categoryError && !category) {
     return <NotFoundPage title="Categoría no encontrada" text="Esa categoría no existe. Prueba con el menú o el buscador." />
   }
 
@@ -107,7 +108,7 @@ export default function ProductListPage() {
         </button>
 
         <p className="listing__count" role="status">
-          {loading ? 'Buscando…' : `${results.length} ${results.length === 1 ? 'producto' : 'productos'}`}
+          {loading ? 'Buscando…' : error ? '' : `${results.length} ${results.length === 1 ? 'producto' : 'productos'}`}
         </p>
 
         <label className="listing__sort">
@@ -197,7 +198,9 @@ export default function ProductListPage() {
         </aside>
 
         <section className="listing__results" aria-label="Resultados">
-          {!loading && results.length === 0 ? (
+          {error ? (
+            <ErrorMessage />
+          ) : !loading && results.length === 0 ? (
             <div className="empty-state">
               <h2>No hay productos que coincidan</h2>
               <p>Prueba con otras palabras o quita algún filtro.</p>

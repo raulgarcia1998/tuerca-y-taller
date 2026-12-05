@@ -1,4 +1,4 @@
-import { LOW_STOCK } from '../data/catalog.js'
+import { LOW_STOCK } from '../lib/catalogApi.js'
 
 export default function StockStatus({ stock }) {
   if (stock <= 0) return <p className="stock stock--out">Agotado</p>

@@ -21,13 +21,12 @@ await db.exec(`
   create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
   alter table storage.objects enable row level security;
   grant all on storage.objects to anon, authenticated;
-  grant usage on schema public, auth, storage to anon, authenticated, service_role;
+  grant usage on schema auth, storage to anon, authenticated, service_role;
   grant execute on function auth.uid() to anon, authenticated;
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-  alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+  -- Como en los proyectos nuevos de Supabase: sin permisos por defecto sobre las tablas.
 `)
 await db.exec(readFileSync(`${dir}/supabase/schema.sql`, 'utf8'))
+await db.exec(readFileSync(`${dir}/supabase/permisos.sql`, 'utf8'))
 await db.exec(readFileSync(`${dir}/supabase/seed.sql`, 'utf8'))
 
 const results = []

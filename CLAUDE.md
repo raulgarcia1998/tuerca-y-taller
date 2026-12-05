@@ -16,7 +16,8 @@ Si el brief está sin rellenar, ayuda a Raúl a completarlo antes de escribir c�
 ## Comandos
 - `npm run dev`: servidor de desarrollo · `npm run build`: versión de producción
 - `npm run seed`: regenera `supabase/seed.sql` desde `src/data/catalog.js` (el catálogo se edita solo ahí)
-- `npm run test:db`: prueba el esquema y las reglas RLS en PGlite (sin Supabase)
+- `npm run test:db`: prueba el esquema, los permisos y las reglas RLS en PGlite (sin Supabase)
+- Base de datos nueva: ejecutar en el SQL Editor `schema.sql` → `permisos.sql` → `seed.sql`. Los proyectos nuevos de Supabase no dan permisos por defecto: todo GRANT va en `permisos.sql`
 
 ## Contenido
 - Todo en español, tono profesional y directo
@@ -44,6 +45,6 @@ Si el brief está sin rellenar, ayuda a Raúl a completarlo antes de escribir c�
 ## Estado actual
 _Última actualización: 04-12-2026_
 
-**Hecho:** brief cerrado. En la rama `avance-sin-supervision` (sin fusionar): tienda base con datos locales (catálogo, filtros, buscador, ficha, carrito persistente; Lighthouse móvil 100) y `supabase/schema.sql` + `seed.sql` con RLS (28 pruebas de seguridad pasan).
-**Siguiente paso:** Raúl revisa la rama y la fusiona a `main`. Después: crear el proyecto en Supabase, ejecutar `schema.sql` y `seed.sql`, y cambiar `src/lib/catalogApi.js` para leer de Supabase.
+**Hecho:** brief cerrado. En la rama `avance-sin-supervision` (sin fusionar): tienda (catálogo, filtros, buscador, ficha, carrito persistente) leyendo de Supabase real; esquema, permisos y RLS cargados y probados contra el proyecto real con la clave pública. Lighthouse móvil 100.
+**Siguiente paso:** Raúl revisa la rama y la fusiona a `main`. Después, paso 6: cuentas (registro, inicio de sesión, roles).
 **Pendiente de decidir:** fotos reales de Unsplash/Pexels (ahora son ilustraciones provisionales); enlaces al portfolio y al repo en el pie.

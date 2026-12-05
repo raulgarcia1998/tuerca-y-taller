@@ -2,7 +2,7 @@
 -- Tuerca & Taller · Esquema de la base de datos (Supabase / PostgreSQL)
 --
 -- Cómo usarlo: Supabase → SQL Editor → New query → pegar este archivo → Run.
--- Después, en otra consulta, pegar seed.sql (los productos) → Run.
+-- Después, en el mismo orden y cada uno en su consulta: permisos.sql y seed.sql.
 --
 -- Seguridad: TODAS las tablas tienen Row Level Security (RLS) activado.
 -- Con RLS, la clave pública (anon) que va en el navegador solo puede hacer lo
@@ -183,9 +183,6 @@ begin
 end;
 $$;
 
--- Solo el servidor (service_role) puede llamarla, nunca el navegador.
-revoke execute on function public.mark_order_paid(uuid, text) from public, anon, authenticated;
-
 
 -- -----------------------------------------------------------------------------
 -- Row Level Security
@@ -234,18 +231,6 @@ create policy "Ver líneas de mis pedidos" on public.order_items
       where o.id = order_id and (o.user_id = auth.uid() or public.is_admin())
     )
   );
-
--- Permisos por columna: aunque RLS deje actualizar «mi perfil», un cliente
--- solo puede cambiar su nombre, nunca su rol (si no, podría hacerse admin).
--- Igual con los pedidos: el admin solo cambia el estado, no los importes.
-revoke insert, update, delete on public.profiles from anon, authenticated;
-grant update (full_name) on public.profiles to authenticated;
-
-revoke insert, update, delete on public.orders from anon, authenticated;
-grant update (status) on public.orders to authenticated;
-
-revoke insert, update, delete on public.order_items from anon, authenticated;
-
 
 -- -----------------------------------------------------------------------------
 -- Storage: bucket público «productos» para las fotos

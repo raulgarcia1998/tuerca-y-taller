@@ -3,8 +3,9 @@
   Marcas inventadas (no existen): Voltra, Ferrox, Anclafix, Cromalia, Hidrel, Lumicab, Verdial
   y la marca propia «T&T Básico».
 
-  Es la fuente de los datos mientras no hay Supabase. El script `npm run seed`
-  genera supabase/seed.sql a partir de este archivo, así hay una sola fuente.
+  La tienda lee los productos de Supabase, no de aquí. Este archivo es el
+  origen de los datos iniciales: `npm run seed` genera supabase/seed.sql a partir
+  de él. Para cambiar el catálogo inicial, se edita aquí y se regenera el seed.
 
   Precios en céntimos (enteros) para no arrastrar errores de decimales.
   Imágenes: de momento son ilustraciones provisionales generadas en el navegador.
@@ -546,6 +547,3 @@ export const products = [
     ],
   }),
 ]
-
-/** Por debajo de esta cantidad se muestra «Quedan pocas unidades». */
-export const LOW_STOCK = 5

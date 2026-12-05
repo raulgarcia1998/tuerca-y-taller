@@ -462,6 +462,8 @@ ol {
 
 /* En móvil, las categorías se desplazan en horizontal en vez de ocupar media pantalla. */
 .category-nav__list {
+  /* Altura reservada: las categorías llegan de la base de datos y no deben empujar la página. */
+  min-height: 3.25rem;
   display: flex;
   gap: 0.25rem;
   overflow-x: auto;
@@ -1574,4 +1576,29 @@ select:hover,
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* ---------- Errores de carga ---------- */
+
+.error-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #e8c4bf;
+  border-radius: var(--radius);
+  background: #fdf1ef;
+  color: var(--color-danger);
+}
+
+.error-message p {
+  margin: 0;
+  flex: 1 1 240px;
+}
+
+img.product-image {
+  height: auto;
+  object-fit: cover;
 }

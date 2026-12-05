@@ -1,19 +1,32 @@
 /*
-  Imagen provisional de producto: un dibujo con el icono de la categoría.
-  TODO: cuando elijamos las fotos (Unsplash/Pexels), este componente pasará a
-  pintar un <picture> con AVIF/WebP, width/height explícitos y srcset.
-  Las pantallas no tendrán que cambiar porque ya usan este componente.
+  Imagen de producto. Si el producto tiene fotos en Supabase Storage, pinta la
+  foto con su tamaño explícito (evita saltos al cargar). Si no, un dibujo
+  provisional con el icono de la categoría.
 */
 import Icon from './Icon.jsx'
-import { categories } from '../data/catalog.js'
+import { supabase } from '../lib/supabase.js'
 
-export default function ProductImage({ product, index = 0, className = '' }) {
+export default function ProductImage({ product, index = 0, className = '', eager = false }) {
   const image = product.images[index] ?? product.images[0]
-  const icon = categories.find((c) => c.slug === product.category)?.icon ?? 'wrench'
+
+  if (image.path) {
+    const { data } = supabase.storage.from('productos').getPublicUrl(image.path)
+    return (
+      <img
+        className={`product-image ${className}`}
+        src={data.publicUrl}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    )
+  }
 
   return (
     <div className={`product-image ${className}`} data-view={index % 3} role="img" aria-label={image.alt}>
-      <Icon name={icon} size={64} className="product-image__icon" />
+      <Icon name={product.categoryIcon ?? 'wrench'} size={64} className="product-image__icon" />
       <span className="product-image__label" aria-hidden="true">
         Imagen provisional
       </span>
